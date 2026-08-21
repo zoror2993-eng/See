@@ -3,154 +3,166 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digital Bloom</title>
+    <title>Blossoming Flowers</title>
     <style>
-        body {
-            margin: 0;
+        * {
             padding: 0;
-            overflow: hidden;
-            background-color: #050505; /* Deep dark background */
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #111;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-end;
+            overflow: hidden;
         }
 
-        canvas {
-            display: block;
+        .night {
+            position: fixed;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
+            filter: blur(0.1vmin);
+            background-image: radial-gradient(ellipse at top, transparent 0%, #000 100%), radial-gradient(ellipse at bottom, #1d1d2c 0%, #111 100%);
+            z-index: -1;
         }
 
-        #instructions {
+        .flowers {
+            position: relative;
+            transform: scale(0.9);
+        }
+
+        .flower {
             position: absolute;
-            bottom: 20px;
-            color: rgba(255, 255, 255, 0.5);
-            font-family: sans-serif;
-            letter-spacing: 1px;
-            pointer-events: none;
+            bottom: 10vmin;
+            transform-origin: bottom center;
+            z-index: 10;
+        }
+
+        .flower--1 {
+            left: -10vmin;
+            transform: translateY(-2vmin) rotate(10deg);
+        }
+
+        .flower--2 {
+            left: 20vmin;
+            transform: translateY(-5vmin) rotate(-5deg);
+        }
+
+        .flower--3 {
+            left: 5vmin;
+            transform: translateY(-1vmin) rotate(2deg);
+        }
+
+        .flower__leafs {
+            position: relative;
+            animation: blooming 2s 1s backwards;
+        }
+
+        .flower__leaf {
+            position: absolute;
+            bottom: 0;
+            left: -50%;
+            width: 8vmin;
+            height: 11vmin;
+            border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+            background-image: linear-gradient(to top, #a2f2df, #eaf8f6);
+            transform-origin: bottom center;
+            opacity: 0.9;
+            box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.5);
+        }
+
+        .flower__leaf--1 {
+            transform: translate(-10%, 1vmin) rotate(-30deg);
+        }
+
+        .flower__leaf--2 {
+            transform: translate(-50%, -4vmin) rotate(0deg);
+        }
+
+        .flower__leaf--3 {
+            transform: translate(-90%, 1vmin) rotate(30deg);
+        }
+
+        .flower__stem {
+            width: 2vmin;
+            height: 55vmin;
+            background-image: linear-gradient(to top, rgba(0,0,0,0.2), #124036, #418b76);
+            border-radius: 1vmin;
+        }
+
+        .flower__light {
+            position: absolute;
+            bottom: 0vmin;
+            width: 1vmin;
+            height: 1vmin;
+            background-color: #fffaaa;
+            border-radius: 50%;
+            filter: blur(0.2vmin);
+            animation: light-ans 4s infinite linear;
+        }
+
+        @keyframes blooming {
+            0% {
+                transform: scale(0);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes light-ans {
+            0% {
+                opacity: 0;
+                transform: translateY(0);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-20vmin);
+            }
         }
     </style>
 </head>
 <body>
 
-    <div id="instructions">Click anywhere to plant a flower</div>
-    <canvas id="canvas"></canvas>
+    <div class="night"></div>
 
-    <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
+    <div class="flowers">
+        <div class="flower flower--1">
+            <div class="flower__leafs">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+            </div>
+            <div class="flower__stem"></div>
+        </div>
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        <div class="flower flower--2">
+            <div class="flower__leafs">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+            </div>
+            <div class="flower__stem"></div>
+        </div>
 
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
+        <div class="flower flower--3">
+            <div class="flower__leafs">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+            </div>
+            <div class="flower__stem"></div>
+        </div>
+    </div>
 
-        class Flower {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.stemHeight = 0;
-                this.maxStemHeight = Math.random() * 150 + 100;
-                this.angle = Math.random() * 0.4 - 0.2; // Slight lean
-                this.petals = Math.floor(Math.random() * 3) + 5;
-                this.bloomRadius = 0;
-                this.maxBloomRadius = Math.random() * 20 + 15;
-                this.color = `hsl(${Math.random() * 60 + 160}, 80%, 70%)`; // Teal/Cyan hues
-                this.growthSpeed = 2;
-                this.isFullGrown = false;
-            }
-
-            draw() {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-
-                // Draw Stem
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.quadraticCurveTo(10 * Math.sin(this.stemHeight/20), -this.stemHeight/2, 0, -this.stemHeight);
-                ctx.strokeStyle = '#2d5a27';
-                ctx.lineWidth = 4;
-                ctx.lineCap = 'round';
-                ctx.stroke();
-
-                // Draw Bloom if stem is high enough
-                if (this.stemHeight >= this.maxStemHeight) {
-                    ctx.translate(0, -this.stemHeight);
-                    
-                    // Draw Petals
-                    for (let i = 0; i < this.petals; i++) {
-                        ctx.beginPath();
-                        ctx.rotate((Math.PI * 2) / this.petals);
-                        ctx.ellipse(this.bloomRadius, 0, this.bloomRadius, this.bloomRadius/2, 0, 0, Math.PI * 2);
-                        ctx.fillStyle = this.color;
-                        ctx.shadowBlur = 15;
-                        ctx.shadowColor = this.color;
-                        ctx.fill();
-                    }
-
-                    // Center of flower
-                    ctx.beginPath();
-                    ctx.arc(0, 0, this.bloomRadius / 3, 0, Math.PI * 2);
-                    ctx.fillStyle = '#fff7ae';
-                    ctx.fill();
-
-                    if (this.bloomRadius < this.maxBloomRadius) {
-                        this.bloomRadius += 0.5;
-                    } else {
-                        this.isFullGrown = true;
-                    }
-                }
-
-                ctx.restore();
-
-                if (this.stemHeight < this.maxStemHeight) {
-                    this.stemHeight += this.growthSpeed;
-                }
-            }
-        }
-
-        let garden = [];
-
-        function animate() {
-            // Semi-transparent clear for "trail" effect if desired, 
-            // but here we use solid for a clean look
-            ctx.fillStyle = 'rgba(5, 5, 5, 0.1)'; 
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            garden.forEach(flower => flower.draw());
-            
-            // Add sparkles/fireflies
-            if(Math.random() > 0.9) {
-                drawFirefly();
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        function drawFirefly() {
-            const x = Math.random() * canvas.width;
-            const y = Math.random() * canvas.height;
-            ctx.beginPath();
-            ctx.arc(x, y, Math.random() * 2, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(255, 255, 200, 0.8)";
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = "white";
-            ctx.fill();
-        }
-
-        window.addEventListener('mousedown', (e) => {
-            garden.push(new Flower(e.clientX, e.clientY));
-        });
-
-        // Initial flowers
-        for(let i=0; i<3; i++) {
-            setTimeout(() => {
-                garden.push(new Flower(Math.random() * canvas.width, canvas.height - 50));
-            }, i * 1000);
-        }
-
-        animate();
-    </script>
 </body>
 </html>
